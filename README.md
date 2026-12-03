@@ -14,3 +14,8 @@ et un `NOTES.md` (stratégie, tests, résultats) :
 | Étape | Dossier | Résumé |
 |---|---|---|
 | v1 | [`v1/`](v1/) | Recherche gloutonne avec simulation du tour |
+| v2 | [`v2/`](v2/) | Règle d'égalité corrigée, menace réaliste (5 unités adverses) |
+| v3 | [`v3/`](v3/) | Prédiction du coup adverse, menaces de propagation |
+| v4 | [`v4/`](v4/) | Projection de l'attrition (territoire compact) |
+
+Outils (simulateur, arène, banc d'essai en ligne, analyse de partie) : [`tools/`](tools/).
