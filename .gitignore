@@ -5,3 +5,4 @@ __pycache__/
 *.json
 tools/.build/
 v6/.tune/
+tools/.cache/

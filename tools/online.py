@@ -64,9 +64,15 @@ def main() -> None:
     ap.add_argument("bot")
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--seeds", type=int, nargs="+", default=[11, 22, 33])
+    ap.add_argument("--ranks", type=int, nargs="+", help="opponent ranks to play (instead of --top)")
     args = ap.parse_args()
     code = Path(args.bot).read_text(encoding="utf-8")
-    opponents = call("GET", f"/challenges/{CHALLENGE}/opponents")["opponents"][:args.top]
+    opponents = call("GET", f"/challenges/{CHALLENGE}/opponents")["opponents"]
+    if args.ranks:
+        # A spread of ranks measures what the arena ranking measures: results against everyone.
+        opponents = [o for o in opponents if o["rank"] in set(args.ranks)]
+    else:
+        opponents = opponents[:args.top]
     wins = total = 0
     diff_sum = 0
     for opp in opponents:
