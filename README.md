@@ -7,10 +7,10 @@ Graphe de planètes : chaque tour, placer 5 unités sur des planètes accessible
 « propager » (sacrifier 5 unités d'une planète pour en donner 1 à chaque voisine).
 Le joueur qui contrôle le plus de planètes après N tours gagne.
 
-## Fichiers
-- `bot.py` — le bot soumis (un seul fichier, exigence de CodinGame).
+## Organisation
+Chaque étape vit dans son propre dossier, avec son bot (un seul fichier, exigence de CodinGame)
+et un `NOTES.md` (stratégie, tests, résultats) :
 
-## Stratégie (v1)
-Recherche gloutonne : pour chaque plan candidat (placements + propagation éventuelle), le tour est
-simulé (placement → propagation → attrition), puis évalué (planètes contrôlées, planètes exposées,
-tolérance restante). Budget de temps < 40 ms par tour.
+| Étape | Dossier | Résumé |
+|---|---|---|
+| v1 | [`v1/`](v1/) | Recherche gloutonne avec simulation du tour |
