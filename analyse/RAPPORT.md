@@ -130,3 +130,83 @@ classement.
 - **Leçon :** le classement se joue surtout contre le milieu du tableau, autour des rangs 200
   à 400. Un banc d'essai doit donc compter **plusieurs adversaires de ces rangs** et au moins
   une grande carte. Il doit aussi comparer le candidat au bot soumis, au même moment.
+
+## Mise à jour, 14:20 UTC : la v13a et ce que le classement mesure vraiment
+### Correction : le plateau a monté pendant la journée
+Comparer des rangs obtenus à des heures différentes est trompeur :
+
+| Bot | Heure du classement | Rang final |
+|---|---|---|
+| squad2 | 11:30 | 114e / 524 |
+| v10e | 12:40 | 244e / 552 |
+| v8 du coéquipier | 13:49 | 265e à 272e / 560 |
+| **v13a** | **14:07** | **232e à 235e / 562** |
+
+Or la v13a bat squad2 de **+7,7 ± 2,6 planètes par partie**, sur 56 parties appairées, rejouées au
+même moment contre les mêmes adversaires. Le 114e rang de squad2 reflétait donc un plateau plus
+faible à 11:30. Il ne prouvait pas que squad2 était meilleur. La conclusion de 12:40 sur la v10e
+mélangeait les deux effets.
+
+**Règle retenue :** seule une comparaison appairée, faite au même moment, départage deux bots.
+
+### v13a = bot squad2 + 6 lignes de la v10 dans `evaluate`, soumise à 13:55
+- `PESSIMISTIC_PROJECTION` : la projection d'usure ne peut que dégrader une planète.
+- `STRANDED_VALUE = 0.25` : pénalité par unité laissée sur une planète qu'on ne tient pas et que
+  l'adversaire domine.
+- `SHORT_VALUE = 0.2` : pénalité par unité laissée sur une planète disputée qu'on ne prend pas.
+- `SAFE_UNIT_VALUE = 0.08` : valeur des unités hors de portée de l'usure.
+
+Pourquoi la v8 du coéquipier recule : son `ATTRITION_PRESSURE` **récompense** les planètes qui
+« basculeront par usure », donc les sièges. C'est l'inverse de cette correction.
+
+### Variantes testées contre la v13a (parties appairées, rangs 50 à 430)
+| Variante | Gain par partie | Verdict |
+|---|---|---|
+| v13c : + territoire de Voronoï (0,3) | −1,5 ± 2,7 | rejetée |
+| v13d : discipline renforcée (0,35 / 0,3) | −2,6 ± 3,1 | rejetée |
+| v13e : 10 sources de propagation | −1,8 ± 3,3 | rejetée |
+| v13f : anticipation à 2 tours à chaque tour sur les cartes de 30 planètes ou moins | −1,7 ± 1,7 (16 parties) | non concluante |
+
+Les réglages ne font plus bouger le résultat.
+
+### Où la v13a perd en arène (75 combats)
+- Cartes de 16 à 29 planètes : **73 %** de victoires.
+- Cartes de 30 à 49 planètes : **53 %** de victoires. C'est là que se trouvent **19 de ses 27
+  défaites**.
+- Ces défaites sont des écrasements (4–43, 5–34, 7–28), souvent contre des équipes.
+
+Les 6 pires défaites, rejouées dans le simulateur :
+
+| Partie | Tour 6 : planètes, unités, cases libres | Tour 10 : planètes, unités, cases libres | Attaques réussies (nous / eux) |
+|---|---|---|---|
+| 47 planètes, 4–43 | 13–13, 28–28, 3–7 | 16–20, 33–45, **0–8** | 11/21, 16/39 |
+| 40 planètes, 5–34 | 22–16, 30–31, 0–2 | 18–19, 34–46, 3–3 | 16/42, 23/42 |
+| 51 planètes, 14–37 | 15–19, 28–24, **2–11** | 16–25, 35–40, 2–9 | 9/22, 8/20 |
+| 36 planètes, 7–28 | 17–13, 23–25, 2–5 | 14–16, 28–41, 2–6 | 6/29, 16/30 |
+| 41 planètes, 10–31 | 11–11, 20–30, 0–6 | 11–17, **26–51**, 1–8 | 3/11, 3/15 |
+| 38 planètes, 9–27 | 19–14, 27–25, 2–3 | 18–19, 34–39, 0–1 | 15/23, 22/51 |
+
+- **Les attaques ne sont plus le problème.** 41 % des nôtres réussissent, contre 45 % pour
+  l'adversaire. La v5d n'en réussissait que 20 %.
+- **Le décrochage se joue entre les tours 6 et 10.**
+  - On perd encore **10 à 14 unités par usure** en 4 tours, alors que les unités étaient à égalité
+    au tour 6.
+  - L'adversaire garde **6 à 9 planètes libres** à prendre devant lui, contre 0 à 2 pour nous.
+
+C'est exactement ce que voit une recherche sur 3 à 5 tours, et ce que la nôtre, limitée à un tour,
+ne voit pas.
+
+### Ce qu'il faudrait pour viser le top 50, puis le podium
+Le classement ne bougera plus par des réglages. Il faut changer la façon de décider :
+1. **Une recherche sur plusieurs tours à chaque tour.** Par exemple un MCTS découplé à coups
+   simultanés, qui simule 3 à 5 tours dans les 50 ms, avec l'évaluation v13a aux feuilles. C'est
+   la piste la plus prometteuse : nos défaites se décident sur des séquences de 3 à 10 tours,
+   que la recherche actuelle, limitée à un tour, ne voit pas.
+2. **Un plan d'ouverture pour toute la carte** : prendre les « portes » des régions vides
+   avant le tour 10.
+3. **Un modèle d'adversaire appris pendant la partie.** La reconstruction de son coup existe déjà ;
+   il reste à s'en servir pour prédire sa prochaine attaque, pas seulement pour pondérer les
+   scénarios.
+4. **Un banc d'essai automatique appairé, qui tourne en continu**, contre 10 adversaires ou plus
+   du milieu de tableau. Chaque idée y est validée en une dizaine de minutes, avant toute
+   soumission.
