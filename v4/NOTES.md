@@ -10,7 +10,7 @@
 - En ligne contre le top 3 (graines 11/22/33) : 0/9, écart moyen **−13,2** (v3 : −20,0).
 - Variante HORIZON=8 / poids 1,5 : 1/9 mais écart −19,7 → non retenue.
 - Temps sur le serveur CodinGame : 12 ms max par tour (limite 50 ms).
-- **Soumise** le 2026-12-03 vers 09:55 UTC (submission 41889686), remplace la v1.
+- **Soumise** le 2026-12-03 à 09:23 UTC (submission 41889686), remplacée à 09:27 par un bot C++ de l’équipe.
 
 ## Port C++ (`bot.cpp`)
 - Même algorithme et mêmes constantes que `bot.py`.
