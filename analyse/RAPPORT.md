@@ -210,3 +210,58 @@ Le classement ne bougera plus par des réglages. Il faut changer la façon de d�
 4. **Un banc d'essai automatique appairé, qui tourne en continu**, contre 10 adversaires ou plus
    du milieu de tableau. Chaque idée y est validée en une dizaine de minutes, avant toute
    soumission.
+
+### Mise à jour, 14:31 UTC : v13h soumise
+**Découverte : toutes les disqualifications tombent au dernier tour.**
+- Dans les 465 combats d'arène téléchargés, on compte 15 dépassements de temps, tous joueurs
+  confondus. Les 15 ont lieu au **dernier tour**, aucun plus tôt.
+- La v8 du coéquipier a perdu ainsi 3 parties à −1.
+- En test, la v13a a été disqualifiée 2 fois en 27 parties.
+- Localement, le dernier tour prend 33 ms comme les autres : notre code ne ralentit pas.
+  C'est le temps réellement disponible qui diminue à ce tour-là.
+
+**Parade :** au dernier tour, ne réfléchir que 10 ms (`LAST_TURN_BUDGET`). Le dernier coup se
+calcule vite, alors qu'une disqualification coûte la partie entière.
+
+**Plus de temps de réflexion :** 40 ms par tour au lieu de 33 (v13g).
+- Gain mesuré : **+5,3 ± 2,7 planètes par partie** contre la v13a.
+- Mesure : 27 parties appairées sur des cartes de 30 à 42 planètes, contre les rangs 70 à 380.
+- La v13g fait mieux 17 fois et moins bien 8 fois. Elle n'a jamais été disqualifiée.
+- Aucun dépassement de temps n'a été observé avant le dernier tour dans les combats d'arène, ce
+  qui rend ce budget sûr.
+
+**v13h = v13a + ces deux corrections** (3 lignes). Elle gagne 28–14 contre le n° 230 en test.
+Soumise à 14:31:18 (41902540), avec l'accord de l'utilisateur.
+
+### Plan détaillé de la recherche sur plusieurs tours (point 1)
+**En termes simples :** aujourd'hui, le bot choisit le meilleur coup *pour ce tour*, en imaginant
+quelques réponses de l'adversaire. La nouvelle version jouerait mentalement plusieurs tours de la
+partie à l'avance, des milliers de fois, en essayant à chaque fois des coups différents pour les
+deux camps. Elle garderait le coup qui mène le plus souvent à une bonne situation 3 à 5 tours plus
+tard.
+
+C'est comme aux échecs : un joueur qui ne regarde que le coup suivant prend la pièce offerte. Un
+joueur qui regarde trois coups plus loin voit le piège.
+
+**En termes techniques :** un MCTS découplé pour coups simultanés (*decoupled UCT*).
+- **Coups candidats.** À chaque nœud, chaque camp dispose de K coups, avec K = 8 à 12 à la
+  racine et 4 à 6 plus bas. Ils viennent de ce que le bot sait déjà produire : `greedyPlan`, les
+  graines de `hillClimb`, le coup adverse reconstruit et la réponse adverse calculée.
+- **Sélection.** Chaque camp choisit son coup indépendamment, par UCB1 sur ses propres
+  statistiques. Le coup joint est appliqué avec le `simulate` existant, déjà vérifié sans écart
+  contre les vraies parties.
+- **Feuilles.** Pas de partie aléatoire jouée jusqu'au bout : à 3 à 5 tours de profondeur, on
+  note la position avec l'`evaluate` de la v13a, normalisé entre 0 et 1.
+- **Décision.** On joue le coup de la racine le plus visité.
+- **Budget.** `simulate` et `evaluate` coûtent quelques microsecondes. En 33 ms, cela fait de 5 000
+  à 20 000 descentes, assez pour 3 tours sur les cartes moyennes.
+- **Validation.** Banc appairé contre la v13a, au moins 60 parties sur les cartes de 30 à 49
+  planètes, où se trouvent 19 de nos 27 défaites d'arène. Soumettre seulement si le gain dépasse
+  deux erreurs types.
+
+**Ordre de travail conseillé** pour un prochain concours du même type :
+1. Banc appairé automatique (fait : `tools/online.py`, `tools/battles.py`).
+2. MCTS découplé à 2 tours.
+3. Passage à 3 à 5 tours.
+4. Plan d'ouverture des « portes ».
+5. Réglage des poids, en dernier.
