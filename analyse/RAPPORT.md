@@ -118,3 +118,15 @@ Les deux sources de mesure se contredisent :
 Le bot du coéquipier **reste donc soumis**. Le banc d'essai doit aussi inclure des adversaires
 classés au-delà du 200e rang, parce que c'est contre eux que se joue la majorité des matchs du
 classement.
+
+## Mise à jour, 12:40 UTC : la v10e ne tient pas en arène
+- **Ce que disait le banc d'essai** (rangs 1 à 400, un seul adversaire par palier) :
+  v10e **13/32, −5,6** ; bot du coéquipier **8/32, −12,9**. La v10e a été soumise à 12:28.
+- **Ce que dit l'arène réelle** (67 combats) : la v10e est **244e sur 552**, contre **114e** pour
+  le bot du coéquipier (41895282).
+  - Rangs 201 à 400 : 49 % de victoires pour la v10e, contre 89 % pour le bot du coéquipier.
+  - Cartes de 70 à 90 planètes : 0/6 pour la v10e, contre 2/3.
+- **Décision :** le bot du coéquipier est resoumis tel quel à 12:40 (41898303).
+- **Leçon :** le classement se joue surtout contre le milieu du tableau, autour des rangs 200
+  à 400. Un banc d'essai doit donc compter **plusieurs adversaires de ces rangs** et au moins
+  une grande carte. Il doit aussi comparer le candidat au bot soumis, au même moment.
