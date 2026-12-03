@@ -82,7 +82,7 @@ même évaluation :
 - Menaces « l'adversaire mise tout » sur les sorties (v8).
 - Valeur de sécurité plafonnée (v9).
 - Réglage automatique des coefficients (v6).
-- Version proposée par ChatGPT.
+- Réécriture externe de la v5 (mêmes réglages défensifs que la v5c).
 - Terme de Voronoï de poids 0,5 (v11b) : 9/36, −17,4, contre 8/36, −13,9 pour la v5d au même
   moment.
 
