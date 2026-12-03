@@ -286,3 +286,30 @@ joueur qui regarde trois coups plus loin voit le piège.
 3. Passage à 3 à 5 tours.
 4. Plan d'ouverture des « portes ».
 5. Réglage des poids, en dernier.
+
+## Résultat final, 15:00 UTC
+- **Soumission finale de la squad :** 41903615, faite à 14:56:35 par un coéquipier. C'est la v13i
+  avec un moteur accéléré. Elle termine **257e sur 570**, avec un score de 28,68.
+- **v13i** (v13h + 18 candidats), soumise à 14:42:32 :
+  - 3 disqualifications pour dépassement de temps dans ses 20 premiers combats, **en cours de
+    partie** (tours 5, 6 et 9) ;
+  - **−2,1 ± 1,8 planètes par partie** contre la v13h, en test appairé sur 37 parties.
+  - Le retour à la v13h a été proposé, mais pas fait.
+- **Hausse du niveau, confirmée par le bilan du coéquipier :** le même code squad2, resoumis à
+  12:40 (41898303), termine 218e sur 553. Il était 114e à 11:30.
+
+## Leçons pour un prochain concours
+1. **Ne juger que par des parties appairées, jouées au même moment.** Les rangs d'arène obtenus à
+   des heures différentes ne se comparent pas, et un même rang varie d'environ 25 places d'un
+   classement à l'autre.
+2. **Toute modification qui ajoute du calcul se teste sur les serveurs de CodinGame, au temps
+   maximal.** Une mesure locale à 40 ms ne garantit rien sous 50 ms en arène.
+3. **Garder une marge d'au moins 15 ms sous la limite**, et couper avec le minuteur toutes les
+   boucles dont le coût dépend d'un paramètre, comme le nombre de candidats.
+4. **Ne plus rien soumettre dans les 20 dernières minutes**, sauf une version déjà classée sans
+   incident.
+5. Les disqualifications au dernier tour, environ 1,6 % des parties pour tous les joueurs,
+   viennent du moteur de jeu. On ne peut pas les éviter.
+6. Pour progresser vraiment : la recherche sur plusieurs tours décrite plus haut (MCTS découplé),
+   validée par le banc appairé automatique.
+
