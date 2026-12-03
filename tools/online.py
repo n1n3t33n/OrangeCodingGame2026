@@ -71,7 +71,15 @@ def main() -> None:
     diff_sum = 0
     for opp in opponents:
         for seed in args.seeds:
-            me, them = run_game(code, opp["agent_id"], seed, language_of(args.bot))
+            try:
+                me, them = run_game(code, opp["agent_id"], seed, language_of(args.bot))
+            except RuntimeError as err:
+                if "not an opponent" not in str(err):
+                    raise
+                # The player resubmitted: its agent id changed. Same rank, fresh id.
+                fresh = call("GET", f"/challenges/{CHALLENGE}/opponents")["opponents"]
+                opp = next((o for o in fresh if o["nickname"] == opp["nickname"]), fresh[opp["rank"] - 1])
+                me, them = run_game(code, opp["agent_id"], seed, language_of(args.bot))
             total += 1
             wins += me > them
             diff_sum += me - them
