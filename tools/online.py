@@ -1,6 +1,7 @@
 """Benchmark a bot online against the top players on fixed maps (CodinGame test games).
 
 Usage: py -3 tools/online.py v2/bot.py --top 3 --seeds 11 22 33
+The language is taken from the file extension (.py -> Python3, .cpp -> C++).
 Reads the API token from ~/.config/codingame/token (never printed).
 Respects 429 Retry-After. Each game counts against the test-game limits.
 """
@@ -40,9 +41,16 @@ def call(method: str, path: str, body: dict | None = None) -> dict:
             raise RuntimeError(f"{err.code} {payload.get('detail')} | hint: {payload.get('hint')}") from None
 
 
-def run_game(code: str, opponent: int, seed: int) -> tuple[int, int]:
+LANGUAGES = {".py": "Python3", ".cpp": "C++"}
+
+
+def language_of(path: str) -> str:
+    return LANGUAGES[Path(path).suffix]
+
+
+def run_game(code: str, opponent: int, seed: int, language: str = "Python3") -> tuple[int, int]:
     res = call("POST", f"/challenges/{CHALLENGE}/test-games?wait=30", {
-        "language": "Python3", "code": code, "opponents": [opponent], "game_options": f"seed={seed}"})
+        "language": language, "code": code, "opponents": [opponent], "game_options": f"seed={seed}"})
     while res.get("status") not in ("done", "failed"):
         res = call("GET", f"/test-games/{res['test_game_id']}?wait=30&format=json")
     if res.get("status") == "failed":
@@ -63,7 +71,7 @@ def main() -> None:
     diff_sum = 0
     for opp in opponents:
         for seed in args.seeds:
-            me, them = run_game(code, opp["agent_id"], seed)
+            me, them = run_game(code, opp["agent_id"], seed, language_of(args.bot))
             total += 1
             wins += me > them
             diff_sum += me - them

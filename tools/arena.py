@@ -1,16 +1,21 @@
 """Play two bot files against each other locally with the verified referee.
 
 Usage: py -3 tools/arena.py v2/bot.py v1/bot.py --games 40 --jobs 6
+Bots can be .py files (run with this Python) or .cpp files (compiled once with g++ -O2,
+like CodinGame does; set the GXX environment variable if g++ is not on PATH).
 Each map is played twice with swapped seats. Prints wins/draws/losses of bot A.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import os
 import random
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from referee import new_game, parse_action, play_turn, scores, turn_input
 
@@ -59,10 +64,26 @@ def make_map(rng: random.Random) -> tuple[list[list[int]], tuple[int, int]]:
     return adj, (start, n - 1 - start)
 
 
+BUILD_DIR = Path(__file__).resolve().parent / ".build"
+
+
+def command_for(path: str) -> list[str]:
+    """Command line that runs a bot; compiles .cpp files once (cached by content hash)."""
+    if not path.endswith(".cpp"):
+        return [sys.executable, path]
+    source = Path(path).read_bytes()
+    exe = BUILD_DIR / f"{Path(path).stem}_{hashlib.sha1(source).hexdigest()[:10]}.exe"
+    if not exe.exists():
+        BUILD_DIR.mkdir(exist_ok=True)
+        gxx = os.environ.get("GXX", "g++")
+        subprocess.run([gxx, "-std=c++17", "-O2", "-o", str(exe), path], check=True)
+    return [str(exe)]
+
+
 class Bot:
     def __init__(self, path: str):
         self.proc = subprocess.Popen(
-            [sys.executable, path], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            command_for(path), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, text=True, bufsize=1)
         self.slow = 0
         self.max_time = 0.0
@@ -136,6 +157,8 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--seed", type=int, default=1)
     args = ap.parse_args()
+    for bot in (args.bot_a, args.bot_b):
+        command_for(bot)            # compile up front, not inside the worker threads
     with ThreadPoolExecutor(args.jobs) as pool:
         results = [r for pair in pool.map(lambda s: run_pair(args.bot_a, args.bot_b, s),
                                           range(args.seed, args.seed + args.games)) for r in pair]
