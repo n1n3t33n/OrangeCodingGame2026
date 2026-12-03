@@ -26,13 +26,14 @@ constexpr int SPREAD_COST = 5;
 constexpr int ME = 1, OPP = -1, NOBODY = 0;
 
 // time (seconds)
-constexpr double TURN_BUDGET = 0.028;
+constexpr double TURN_BUDGET = 0.018;
 constexpr double FIRST_TURN_BUDGET = 0.7;
 constexpr double PREDICTION_SHARE = 0.15;   // share of the budget for the naive opponent model
 
 // evaluation (v4 values)
 constexpr double THREAT_FACTOR = 0.8;
 constexpr double OPPORTUNITY_FACTOR = 0.35;
+constexpr double NEUTRAL_THREAT_SCALE = 1.0;  // opponent taking an empty neutral planet
 constexpr double TOLERANCE_VALUE = 0.03;
 constexpr double DEGREE_WEIGHT = 0.05;
 constexpr double CUT_VERTEX_BONUS = 0.0;
@@ -53,7 +54,16 @@ constexpr double PREDICTION_WEIGHT = 0.45;
 constexpr double RESPONSE_WEIGHT = 0.25;    // shared by all best responses
 constexpr double WORST_CASE_WEIGHT = 0.25;
 constexpr int MAX_RESPONSES = 3;
-constexpr double RESPONSE_START_LIMIT = 0.7;  // no new best response after this budget share
+constexpr bool RESPONSE_CLIMB = false;        // refine best responses by hill climbing
+constexpr double RESPONSE_CLIMB_SHARE = 0.1;
+constexpr double RESPONSE_START_LIMIT = 0.5;  // no new best response after this budget share
+
+// opening lookahead (turn 1 only, big time budget): depth-2 matrix games
+constexpr bool OPENING_LOOKAHEAD = true;
+constexpr int OPENING_CANDIDATES = 8;       // our turn-1 candidates examined in depth
+constexpr int OPENING_REPLIES = 3;          // opponent turn-1 moves per candidate
+constexpr int OPENING_MOVES = 10;           // actions per side in each turn-2 matrix
+constexpr double OPENING_SHARE = 0.85;      // budget share before the depth-2 pass stops
 
 // local search
 constexpr int CLIMB_STARTS = 3;
@@ -201,7 +211,7 @@ struct Item { int cost; double value; };
 // Greedy knapsack over items (best value per unit first) plus at most one spread.
 double bestGain(vector<Item>& items, vector<Item>& spreads, int budget = UNITS_PER_TURN) {
     sort(items.begin(), items.end(), [](const Item& a, const Item& b) {
-        return a.value * b.cost > b.value * a.cost;
+        return a.value / a.cost > b.value / b.cost;
     });
     auto fill = [&](int left) {
         double total = 0;
@@ -223,7 +233,9 @@ double bestGain(vector<Item>& items, vector<Item>& spreads, int budget = UNITS_P
 
 // Captures and spreads available next turn to the attacker `att` against `dfd`.
 // `owner` is seen from the attacker's side (side == ME means attacker-owned).
-double sideGain(const int* owner, const int* att, const int* attTol, const int* dfd) {
+// `neutralScale` discounts the capture of empty neutral planets.
+double sideGain(const int* owner, const int* att, const int* attTol, const int* dfd,
+                double neutralScale) {
     static vector<Item> items, spreads;
     items.clear();
     spreads.clear();
@@ -235,7 +247,7 @@ double sideGain(const int* owner, const int* att, const int* attTol, const int* 
         if (!near) continue;
         int diff = dfd[p] - att[p];
         double w = weight[p];
-        if (diff == 0) items.push_back({1, w});
+        if (diff == 0) items.push_back({1, dfd[p] == 0 ? neutralScale * w : w});
         else if (diff > 0) {
             items.push_back({diff + 1, 2 * w});
             items.push_back({diff, w});
@@ -245,7 +257,8 @@ double sideGain(const int* owner, const int* att, const int* attTol, const int* 
             double value = 0;
             for (int q : adj[p]) {
                 int d = dfd[q] - att[q];
-                if (d == 0 || d == 1) value += weight[q];
+                if (d == 1 || (d == 0 && dfd[q] > 0)) value += weight[q];
+                else if (d == 0) value += neutralScale * weight[q];
             }
             if (att[p] + cost - SPREAD_COST <= dfd[p]) value -= w;
             spreads.push_back({cost, value});
@@ -273,8 +286,8 @@ double evaluate(const View& v, const After& a) {
     if (v.turnsLeft > 1) {
         int negOwner[MAXP];
         for (int p = 0; p < N; ++p) negOwner[p] = -a.owner[p];
-        score -= THREAT_FACTOR * sideGain(negOwner, a.opp, a.oppTol, a.mine);
-        score += OPPORTUNITY_FACTOR * sideGain(a.owner, a.mine, a.myTol, a.opp);
+        score -= THREAT_FACTOR * sideGain(negOwner, a.opp, a.oppTol, a.mine, NEUTRAL_THREAT_SCALE);
+        score += OPPORTUNITY_FACTOR * sideGain(a.owner, a.mine, a.myTol, a.opp, 1.0);
     }
     return score;
 }
@@ -487,6 +500,90 @@ vector<pair<double, Action>> rankDistinct(const View& v, const vector<Action>& s
     return ranked;
 }
 
+// ------------------------------------------------------ opening lookahead
+// Turn-2 candidate moves of one side: greedy plans, their spread variants, and
+// "load a planet then spread" macros on the most promising sources.
+vector<Action> turnTwoMoves(const View& v, const Timer& t) {
+    vector<Action> moves;
+    greedyPlan(v, nullptr, NAIVE_MIX, t, &moves);
+    vector<int> sources = spreadSources(v);
+    for (int s : sources) {
+        if ((int)moves.size() >= 2 * OPENING_MOVES) break;
+        for (int k = 0; k < (int)moves.size() && k < 2; ++k) {
+            Action a = moves[k];
+            if (!validSpread(v, a, s) && !loadForSpread(v, a, s)) continue;
+            a.spread = s;
+            moves.push_back(a);
+        }
+    }
+    vector<pair<double, Action>> ranked;
+    for (const Action& a : moves) {
+        bool dup = false;
+        for (const auto& r : ranked) if (r.second == a) { dup = true; break; }
+        if (!dup) ranked.push_back({scoreAgainst(v, a, nullptr), a});
+    }
+    stable_sort(ranked.begin(), ranked.end(),
+                [](const auto& a, const auto& b) { return a.first > b.first; });
+    vector<Action> out;
+    for (size_t i = 0; i < ranked.size() && (int)i < OPENING_MOVES; ++i) out.push_back(ranked[i].second);
+    if (out.empty()) out.push_back(Action());
+    return out;
+}
+
+// Value of the position after turn 1 as a simultaneous turn-2 matrix game:
+// our best move against a blend of the opponent's worst-case and average reply.
+double matrixValue(const View& v, const Timer& t) {
+    vector<Action> ours = turnTwoMoves(v, t);
+    vector<Action> theirs = turnTwoMoves(swapped(v), t);
+    theirs.push_back(Action());
+    double best = -1e18;
+    for (const Action& a : ours) {
+        double sum = 0, worst = 1e18;
+        for (const Action& o : theirs) {
+            double s = scoreAgainst(v, a, &o);
+            sum += s;
+            worst = min(worst, s);
+        }
+        best = max(best, (1 - WORST_CASE_WEIGHT) * sum / theirs.size() + WORST_CASE_WEIGHT * worst);
+    }
+    return best;
+}
+
+// Re-ranks the best turn-1 candidates by the turn-2 matrix value against each opponent move.
+Action openingLookahead(const View& v, const vector<Action>& seeds, const OpponentModel& m,
+                        const Timer& t) {
+    vector<pair<double, Action>> ranked = rankDistinct(v, seeds, m);
+    if ((int)ranked.size() > OPENING_CANDIDATES) ranked.resize(OPENING_CANDIDATES);
+    // Stacking candidates: all units on one planet (pre-loading it for a later spread),
+    // with or without a spread from an already loaded planet.
+    for (int p = 0; p < N; ++p) {
+        if (!v.can[p]) continue;
+        Action a;
+        a.assign[p] = UNITS_PER_TURN;
+        ranked.push_back({0.0, a});
+        for (int s = 0; s < N; ++s)
+            if (s != p && validSpread(v, a, s)) { Action b = a; b.spread = s; ranked.push_back({0.0, b}); }
+    }
+    Action best = ranked[0].second;
+    double bestValue = -1e18;
+    for (size_t i = 0; i < ranked.size(); ++i) {
+        double sum = 0, wsum = 0, worst = 1e18;
+        for (size_t k = 0; k < m.moves.size() && (int)k < OPENING_REPLIES + 1; ++k) {
+            if (t.over()) return best;
+            After a;
+            simulate(v, ranked[i].second, &m.moves[k], a);
+            View next = makeView(a.mine, a.myTol, a.opp, a.oppTol, v.turnsLeft - 1);
+            double val = matrixValue(next, t);
+            sum += m.weights[k] * val;
+            wsum += m.weights[k];
+            worst = min(worst, val);
+        }
+        double value = (1 - WORST_CASE_WEIGHT) * sum / wsum + WORST_CASE_WEIGHT * worst;
+        if (value > bestValue) { bestValue = value; best = ranked[i].second; }
+    }
+    return best;
+}
+
 Action chooseAction(const View& v, Clock::time_point start, double budget) {
     Timer full{start, budget};
     View sw = swapped(v);
@@ -520,6 +617,14 @@ Action chooseAction(const View& v, Clock::time_point start, double budget) {
         if (elapsed(start) > RESPONSE_START_LIMIT * budget || responses >= MAX_RESPONSES) break;
         // Opponent's best response to our current plan joins the model.
         Action reply = greedyPlan(sw, &best, RESPONSE_MIX, full);
+        if (RESPONSE_CLIMB) {
+            OpponentModel us;
+            us.moves.push_back(best);
+            us.weights.push_back(1.0);
+            double replyScore = robustScore(sw, reply, us);
+            Timer replyTimer{start, min(budget, elapsed(start) + RESPONSE_CLIMB_SHARE * budget)};
+            hillClimb(sw, searchTargets(sw), us, reply, replyScore, replyTimer);
+        }
         bool known = false;
         for (const Action& mv : model.moves) if (mv == reply) { known = true; break; }
         if (known) break;
@@ -529,6 +634,8 @@ Action chooseAction(const View& v, Clock::time_point start, double budget) {
         double share = RESPONSE_WEIGHT / responses;
         for (size_t k = 2; k < model.weights.size(); ++k) model.weights[k] = share;
     }
+    if (OPENING_LOOKAHEAD && budget >= FIRST_TURN_BUDGET && v.turnsLeft > 2)
+        return openingLookahead(v, seeds, model, Timer{start, OPENING_SHARE * budget});
     return best;
 }
 
