@@ -2,9 +2,10 @@
 
 **Base :** le bot C++ de la squad (soumission 41895282, « squad2 »).
 
-**Code :** non versionné ici, parce que la base est le travail d'un coéquipier. Une copie locale
-de la version finale se trouve dans `v13/bot.cpp`, non suivie par git. À ajouter si la squad est
-d'accord.
+**Code :** [`bot.cpp`](bot.cpp) est la v13i, la dernière version soumise depuis ce dépôt. Les
+autres variantes s'en déduisent :
+- **v13h** : `GREEDY_CANDIDATES = 12`.
+- **v13a** : en plus, `TURN_BUDGET = 0.033` et pas de `LAST_TURN_BUDGET`.
 
 ## Changements
 ### v13a : discipline d'attaque de la v10, ajoutée dans `evaluate`
@@ -27,6 +28,13 @@ constexpr double SAFE_UNIT_VALUE = 0.08;        // unités à l'abri de l'usure
 ### v13i : 18 candidats au lieu de 12 (`GREEDY_CANDIDATES`)
 - C'est le meilleur signal du bilan du coéquipier : 10 victoires contre 6 sur 23 confrontations.
 - La soumission 41897394, avec ce réglage, avait atteint le 154e rang.
+- **Résultat : pire que la v13h.**
+  - Elle a été disqualifiée **3 fois dans ses 20 premiers combats d'arène**, aux tours 5, 6 et 9.
+    Ces dépassements ont lieu en cours de partie : les 18 candidats ajoutent du calcul que le
+    minuteur ne coupe pas, et sur les serveurs de CodinGame cela dépasse 50 ms. Localement, le
+    maximum était de 40,5 ms.
+  - En test appairé, elle fait **2,1 ± 1,8 planètes de moins par partie** que la v13h, sur 37
+    parties (mieux 10 fois, moins bien 16 fois).
 
 ## Résultats
 Toutes les mesures sont des **parties appairées** : même adversaire, même graine, jouées à la
@@ -40,6 +48,7 @@ suite par chaque bot.
 | v13e (10 sources de propagation) contre v13a | 29 | −1,8 ± 3,3 | 14 / 13 |
 | v13f (anticipation à 2 tours, petites cartes) contre v13a | 23 | −2,4 ± 1,4 | 7 / 9 |
 | **v13g (40 ms) contre v13a** | **40** | **+4,5 ± 1,9** | **22 / 10** |
+| v13i (18 candidats) contre v13h | 37 | −2,1 ± 1,8 | 10 / 16 |
 
 - **v13a :** soumise à 13:55 (41901073). Classement final entre 224e et 235e sur 566, après 76
   combats et aucune disqualification.
@@ -50,5 +59,13 @@ suite par chaque bot.
   - Taux de victoires en arène : 60 % (43 sur 72), contre 57 % (43 sur 75) pour la v13a.
   - L'écart de rang avec la v13a reste dans le bruit du classement, qui repose sur 60 à 75
     combats seulement.
-- **v13i :** soumise à 14:42:32 (41903026), sur demande directe de l'utilisateur, pour la fin du
-  concours à 15:00 UTC.
+- **v13i :** soumise à 14:42:32 (41903026), sur demande directe de l'utilisateur. Le retour à la
+  v13h, proposé dès que les disqualifications sont apparues, n'a pas été fait.
+
+## Fin du concours, 15:00 UTC
+- **Soumission finale de la squad :** 41903615, à 14:56:35, faite par un coéquipier. C'est la v13i
+  avec un moteur accéléré : options d'optimisation du compilateur, voisinages stockés à plat,
+  équilibres mis à jour pas à pas.
+- **Classement final : 257e sur 570**, score 28,68.
+- Meilleur classement de la journée : **squad2 (41895282), 114e à 121e**, à 11:30, sur un plateau
+  plus faible qu'en fin de journée.
