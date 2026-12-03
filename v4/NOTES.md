@@ -9,3 +9,9 @@
 ## Résultats
 - En ligne contre le top 3 (graines 11/22/33) : 0/9, écart moyen **−13,2** (v3 : −20,0).
 - Variante HORIZON=8 / poids 1,5 : 1/9 mais écart −19,7 → non retenue.
+- Temps sur le serveur CodinGame : 12 ms max par tour (limite 50 ms).
+- **Soumise** le 2026-12-03 vers 09:55 UTC (submission 41889686), remplace la v1.
+
+## Port C++ (`bot.cpp`)
+- Même algorithme et mêmes constantes que `bot.py`.
+- Test CodinGame : 25–15 contre le bot par défaut (graine 11), **4,8 ms max par tour** (Python : 12 ms).
