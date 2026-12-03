@@ -20,7 +20,7 @@ et un `NOTES.md` (stratégie, tests, résultats) :
 | v5 | [`v5/`](v5/) | Recherche robuste (C++), anticipation à 2 tours au premier tour |
 | v6 | [`v6/`](v6/) | Réglage automatique des coefficients (aucun gain) |
 | v10 | [`v10/`](v10/) | Fin des attaques ratées qui saignent nos unités (soumise à 12:28, remplacée à 12:40 sur une comparaison de rangs faussée par la hausse du niveau, voir le rapport) |
-| v13 | [`v13/`](v13/) | Bot de la squad + discipline d'attaque de la v10 (v13a, +7,7 ± 2,6 planètes par partie, 224e à 235e sur 566), puis 40 ms par tour et 10 ms au dernier tour (v13h, +3,9 ± 2,1). v13h soumise à 14:31 |
+| v13 | [`v13/`](v13/) | Bot de la squad + discipline d'attaque de la v10 (v13a, +7,7 ± 2,6 planètes par partie, 224e à 235e sur 566), puis 40 ms par tour et 10 ms au dernier tour (v13h, +4,5 ± 1,9). v13h soumise à 14:31, 242e à 246e sur 567. **v13i (+ 18 candidats) soumise à 14:42 (finale)** |
 
 Outils (simulateur, arène, banc d'essai en ligne, analyse de partie et des combats d'arène) : [`tools/`](tools/).
 

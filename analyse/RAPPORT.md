@@ -233,6 +233,27 @@ calcule vite, alors qu'une disqualification coûte la partie entière.
 **v13h = v13a + ces deux corrections** (3 lignes). Elle gagne 28–14 contre le n° 230 en test.
 Soumise à 14:31:18 (41902540), avec l'accord de l'utilisateur.
 
+### Mise à jour, 14:42 UTC : correction sur les disqualifications, puis v13i
+**Correction : la parade du dernier tour ne marche pas.**
+- La v13h a quand même été disqualifiée **2 fois sur 72 combats**, chaque fois au dernier tour,
+  alors qu'elle n'y réfléchit que 10 ms.
+- Sur les 547 combats en cache, on compte 17 disqualifications, soit 1,6 % des participations.
+  Toutes tombent au dernier tour. Elles se répartissent entre la première place (9) et la seconde
+  (8).
+- Elles viennent donc du moteur de jeu, pas du temps de réponse des bots : on ne peut pas les
+  éviter de notre côté.
+
+**Classement final de la v13h :** 242e à 246e sur 567 (score 24,56 à 24,79). La v13a était entre
+224e et 235e. Taux de victoires en arène : 60 % pour la v13h (43 sur 72), contre 57 % pour la v13a (43 sur 75). Le test appairé, lui, donne
+la v13g devant de **+4,5 ± 1,9 planètes par partie** sur 40 parties.
+
+**v13i = v13h + 18 candidats au lieu de 12** (`GREEDY_CANDIDATES`).
+- C'est le meilleur signal du bilan du coéquipier : 10 victoires contre 6 sur 23 confrontations
+  autour des rangs 45 à 55.
+- La soumission 41897394, qui utilisait ce réglage, a atteint le 154e rang.
+- Temps vérifié localement sur 80 planètes : 344 ms au premier tour, 40,5 ms au plus ensuite.
+- Soumise à 14:42:32 (41903026), sur demande directe de l'utilisateur.
+
 ### Plan détaillé de la recherche sur plusieurs tours (point 1)
 **En termes simples :** aujourd'hui, le bot choisit le meilleur coup *pour ce tour*, en imaginant
 quelques réponses de l'adversaire. La nouvelle version jouerait mentalement plusieurs tours de la
