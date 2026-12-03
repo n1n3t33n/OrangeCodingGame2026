@@ -59,3 +59,7 @@ du tour suivant), mais le choix du coup devient une vraie recherche :
 - L'évaluation reste celle de la v4 (heuristique, sans territoire de Voronoï).
 - L'anticipation à 2 tours n'existe qu'au tour 1 (budget 50 ms ensuite).
 - Le modèle adverse est un glouton de type v4.
+
+## Soumissions
+- 10:14 UTC : v5b (41892250), remplacée à 10:20 par un bot C++ de l’équipe ; resoumise à 10:37 (41893362).
+- **10:39 UTC : v5d (41893420)**, soumise car meilleure que v5b sur les mêmes 4 adversaires et graines : 1/20, écart −15,2 (v5b : 2/20, −18,8). La graine 55 reste perdue contre les vrais joueurs (4–19) malgré le correctif rejoué hors ligne.
