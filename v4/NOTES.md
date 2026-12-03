@@ -15,3 +15,4 @@
 ## Port C++ (`bot.cpp`)
 - Même algorithme et mêmes constantes que `bot.py`.
 - Test CodinGame : 25–15 contre le bot par défaut (graine 11), **4,8 ms max par tour** (Python : 12 ms).
+- Arène locale C++ vs Python : 53 % (3V 11N 2D) une partie à la fois → port fidèle ; 71 % avec 4 parties en parallèle, car le Python manque alors de temps et coupe sa recherche.
