@@ -9,3 +9,7 @@
 - Arène locale : v2 vs v1 = 27V 14N 19D (57 %).
 - En ligne contre le top 3 (graines 11/22/33) : 0/9, écart moyen −26,4 planètes (v1 : −30,7).
 - Non soumise : progrès insuffisant face au haut du classement.
+
+## Port C++ (`bot.cpp`)
+- Même algorithme et mêmes constantes que `bot.py`. Compilation : `g++ -std=c++17 -O2 -Wall bot.cpp` (0 avertissement).
+- Arène locale C++ vs Python : 3V 14N 3D (50 %). Sans limite de temps, décisions identiques au Python sur 194 tours.
