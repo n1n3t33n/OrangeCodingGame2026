@@ -86,3 +86,6 @@ v5d (version qui écrit `G`/`S` sur stderr) contre #1 Insomniacc, Ronhy, dembouz
   (filtre de coups plutôt que poids) ; interdire les propagations dont la moitié des unités
   tombe sur des planètes adverses non prises.
 - Modèle adverse : les meilleurs renforcent (1,7× plus que nous) ; le glouton v4 ne le fait pas.
+
+## Soumission
+- **12:28 UTC : v10e soumise (41897873).** Banc d’essai sur tout le classement (rangs 1 à 400, graines 11/33/55/922626866) : **13/32, écart −5,6**. La graine 55 est gagnée 14–9 contre les rangs 10 à 250. La grande carte (84 planètes) reste perdue (−38 en moyenne), sauf contre le rang 400.

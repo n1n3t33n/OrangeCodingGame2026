@@ -17,8 +17,9 @@ et un `NOTES.md` (stratégie, tests, résultats) :
 | v2 | [`v2/`](v2/) | Règle d'égalité corrigée, menace réaliste (5 unités adverses) |
 | v3 | [`v3/`](v3/) | Prédiction du coup adverse, menaces de propagation |
 | v4 | [`v4/`](v4/) | Projection de l'attrition (territoire compact) |
-| v5 | [`v5/`](v5/) | Recherche robuste (C++), anticipation à 2 tours au premier tour — **meilleure version** |
+| v5 | [`v5/`](v5/) | Recherche robuste (C++), anticipation à 2 tours au premier tour |
 | v6 | [`v6/`](v6/) | Réglage automatique des coefficients (aucun gain) |
+| v10 | [`v10/`](v10/) | Fin des attaques ratées qui saignent nos unités — **soumise** |
 
 Outils (simulateur, arène, banc d'essai en ligne, analyse de partie et des combats d'arène) : [`tools/`](tools/).
 
